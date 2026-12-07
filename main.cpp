@@ -1,0 +1,93 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <vector>
+#include <iomanip>
+
+using namespace std;
+
+struct menuItemType {
+    string menuItem;
+    double menuPrice;
+};
+
+void getData(vector<menuItemType>& menuList);
+void showMenu(const vector<menuItemType>& menuList);
+void orderChoices(const vector<menuItemType>& menuList, vector<int>& portions);
+
+int main() {
+    vector<menuItemType> menuList;
+    getData(menuList);
+
+    // creates a list of portions, one place for each dish, all start at 0
+    vector<int> portions(menuList.size(), 0);
+
+    cout << "Sveiki atvyke i restorana 'VybeCafe' " << endl;
+    showMenu(menuList);
+
+    orderChoices(menuList, portions);
+
+    return 0;
+}
+
+void getData(vector<menuItemType>& menuList){
+    string menuLine;
+    ifstream fd("menu.txt");
+
+    // skips the first line, because it is a header
+    getline(fd, menuLine);
+    while (getline(fd, menuLine)) {
+        // finds how much space before comma
+        size_t comma = menuLine.find(',');
+        // pulls out the text from the beggining till comma
+        string title = menuLine.substr(0, comma);
+        // pulls out the text after the comma and till the end
+        string price = menuLine.substr(comma + 1);
+
+        // creates an empty item for the dish
+        menuItemType item;
+        // puts the title into the item
+        item.menuItem = title;
+        // turns the price into a number and puts it into the item
+        item.menuPrice = stod(price);
+        // puts the item to the end of menu
+        menuList.push_back(item);
+    }
+
+    fd.close();
+}
+
+void showMenu(const vector<menuItemType>& menuList){
+    cout << fixed << setprecision(2);
+    for (size_t i = 0; i < menuList.size(); i++){
+        cout << i + 1 << " " << menuList[i].menuItem << " " << menuList[i].menuPrice << "€" << endl;
+    }
+}
+
+void orderChoices(const vector<menuItemType>& menuList, vector<int>& portions){
+    int menuChoice;
+    int quantity;
+
+    while (true) {
+        cout << "Pasirinkite patiekalo numeri (0 - baigti): ";
+        cin >> menuChoice;
+
+        if (menuChoice == 0) {
+            // 0 ends the order
+            break;
+        } else if (menuChoice < 1 || menuChoice > (int)menuList.size()) {
+            // wrong dish number, shows the allowed range and asks again
+            cout << "Neteisingas numeris. Leistinas intervalas: nuo 1 iki " << menuList.size() << endl;
+        } else {
+            // asks for portions until the number is at least 1
+            cout << "Iveskite porciju skaiciu: ";
+            cin >> quantity;
+            while (quantity < 1) {
+                cout << "Porciju skaicius turi buti bent 1. Bandykite dar karta: ";
+                cin >> quantity;
+            }
+            // saves the portions for this dish
+            portions[menuChoice - 1] = quantity;
+        }
+    }
+}
