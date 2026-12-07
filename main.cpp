@@ -6,6 +6,8 @@
 
 using namespace std;
 
+const char CDfr[] = "receipt.txt";
+
 struct menuItemType {
     string menuItem;
     double menuPrice;
@@ -14,6 +16,7 @@ struct menuItemType {
 void getData(vector<menuItemType>& menuList);
 void showMenu(const vector<menuItemType>& menuList);
 void orderChoices(const vector<menuItemType>& menuList, vector<int>& portions);
+void printCheck(const vector<menuItemType>& menuList, const vector<int>& portions, ostream &out);
 
 int main() {
     vector<menuItemType> menuList;
@@ -26,6 +29,13 @@ int main() {
     showMenu(menuList);
 
     orderChoices(menuList, portions);
+
+    ofstream fr(CDfr);
+
+    printCheck(menuList, portions, cout);
+    printCheck(menuList, portions, fr);
+
+    fr.close();
 
     return 0;
 }
@@ -90,4 +100,27 @@ void orderChoices(const vector<menuItemType>& menuList, vector<int>& portions){
             portions[menuChoice - 1] = quantity;
         }
     }
+}
+
+void printCheck(const vector<menuItemType>& menuList, const vector<int>& portions, ostream &out){
+    double fullItemPrice;
+    double subtotal = 0;
+    double tax = 0;
+    out << fixed << setprecision(2);
+        for (size_t i = 0; i < menuList.size(); i++) {
+            if (portions[i] > 0){
+                fullItemPrice = portions[i] * menuList[i].menuPrice;
+                out << portions[i] << " " << menuList[i].menuItem << " " << fullItemPrice << "€" << endl;
+                out << " " << endl;
+                subtotal += fullItemPrice;
+            } else {
+                continue;
+            }
+        }
+
+        tax = subtotal * 0.21;
+
+            out << "Tarpine suma: " << subtotal << "€" << endl;
+            out << "Mokesciai (21%): " << tax << "€" << endl;
+            out << "Galutine suma: " << subtotal + tax << "€" << endl;
 }
